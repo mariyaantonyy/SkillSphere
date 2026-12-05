@@ -6,12 +6,13 @@ require("dotenv").config();
 
 const app = express();
 const authRoutes = require("./routes/authRoutes");
-
+const studentRoutes = require("./routes/studentRoutes");
 // Middleware
 app.use(cors());
 app.use(express.json());
 // Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/students", studentRoutes);
 
 // Test route
 app.get("/", (req, res) => {
