@@ -6,7 +6,8 @@ const {
     registerProgramme,
     getMyProgramme,
     getMyAttendance,
-    getMyEvaluation
+    getMyEvaluation,
+    submitFeedback
 } = require("../controllers/studentController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -41,6 +42,13 @@ router.get(
     protect,
     allowRoles("student"),
     getMyEvaluation
+);
+// Submit programme feedback
+router.post(
+    "/feedback",
+    protect,
+    allowRoles("student"),
+    submitFeedback
 );
 
 

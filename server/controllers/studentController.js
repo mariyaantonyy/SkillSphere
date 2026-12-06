@@ -3,6 +3,7 @@ const Student = require("../models/Student");
 const Programme = require("../models/Programme");
 const Attendance = require("../models/Attendance");
 const Evaluation = require("../models/Evaluation");
+const Feedback = require("../models/Feedback");
 
 
 // Register a student for a programme
@@ -155,6 +156,63 @@ const getMyEvaluation = async (req, res) => {
         });
     }
 };
+// Submit programme feedback
+const submitFeedback = async (req, res) => {
+    try {
+        const { rating, comments, location } = req.body;
+
+        if (!rating || !comments || !location) {
+            return res.status(400).json({
+                message: "Rating, comments and location are required"
+            });
+        }
+
+        if (!Number.isInteger(Number(rating)) ||
+            Number(rating) < 1 ||
+            Number(rating) > 5) {
+            return res.status(400).json({
+                message: "Rating must be between 1 and 5"
+            });
+        }
+
+        const student = await Student.findById(req.user.id);
+
+        if (!student || !student.programme) {
+            return res.status(400).json({
+                message: "Please register for a programme before submitting feedback"
+            });
+        }
+
+        const selectedProgramme = await Programme.findOne({
+            name: student.programme
+        });
+
+        if (!selectedProgramme) {
+            return res.status(404).json({
+                message: "Programme not found"
+            });
+        }
+
+        const feedback = await Feedback.create({
+            student: student._id,
+            programme: selectedProgramme._id,
+            rating: Number(rating),
+            comments,
+            location
+        });
+
+        res.status(201).json({
+            message: "Feedback submitted successfully",
+            feedback
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to submit feedback",
+            error: error.message
+        });
+    }
+};
 
 
 
@@ -162,6 +220,7 @@ module.exports = {
     registerProgramme,
     getMyProgramme,
     getMyAttendance,
-    getMyEvaluation
+    getMyEvaluation,
+     submitFeedback
 };
 

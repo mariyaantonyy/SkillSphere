@@ -8,13 +8,16 @@ const app = express();
 const authRoutes = require("./routes/authRoutes");
 const studentRoutes = require("./routes/studentRoutes");
 const coordinatorRoutes = require("./routes/coordinatorRoutes");
+const hodRoutes = require("./routes/hodRoutes");
 // Middleware
+
 app.use(cors());
 app.use(express.json());
 // Authentication routes
 app.use("/api/auth", authRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/coordinator", coordinatorRoutes);
+app.use("/api/hod", hodRoutes);
 
 // Test route
 app.get("/", (req, res) => {
