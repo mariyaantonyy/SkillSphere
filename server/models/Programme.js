@@ -24,6 +24,18 @@ const programmeSchema = new mongoose.Schema(
             type: Number,
             default: 0
         },
+        modules: [
+    {
+        title: {
+            type: String,
+            required: true
+        },
+        completedStudents: [{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Student"
+        }]
+    }
+],
 
         status: {
             type: String,

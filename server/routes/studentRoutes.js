@@ -7,7 +7,8 @@ const {
     getMyProgramme,
     getMyAttendance,
     getMyEvaluation,
-    submitFeedback
+    submitFeedback,
+    getMyProgress
 } = require("../controllers/studentController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -49,6 +50,13 @@ router.post(
     protect,
     allowRoles("student"),
     submitFeedback
+);
+
+router.get(
+    "/my-progress",
+    protect,
+    allowRoles("student"),
+    getMyProgress
 );
 
 

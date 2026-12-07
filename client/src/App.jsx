@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import StudentDashboard from "./pages/StudentDashboard";
 import CoordinatorDashboard from "./pages/CoordinatorDashboard";
 import HODDashboard from "./pages/HODDashboard";
+import Register from "./pages/Register";
 
 function Home() {
   return (
@@ -32,6 +33,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         <Route
   path="/student/dashboard"
   element={<StudentDashboard />}

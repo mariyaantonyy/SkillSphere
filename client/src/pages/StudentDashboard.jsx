@@ -1,4 +1,6 @@
-
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import {
   LayoutDashboard,
   BookOpen,
@@ -13,6 +15,110 @@ import {
 } from "lucide-react";
 
 function StudentDashboard() {
+  const navigate = useNavigate();
+
+const [student, setStudent] = useState(null);
+const [attendance, setAttendance] = useState(null);
+const [evaluations, setEvaluations] = useState([]);
+const [progress, setProgress] = useState(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+const [rating, setRating] = useState(5);
+const [comments, setComments] = useState("");
+const [location, setLocation] = useState("");
+const handleLogout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  navigate("/login");
+};
+const handleFeedbackSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    const token = localStorage.getItem("token");
+
+    await axios.post(
+      "http://localhost:5000/api/students/feedback",
+      {
+        rating: Number(rating),
+        comments,
+        location,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    alert("Feedback submitted successfully!");
+
+    setRating(5);
+    setComments("");
+    setLocation("");
+
+  } catch (error) {
+    console.error("Feedback error:", error);
+
+    alert(
+      error.response?.data?.message ||
+      "Unable to submit feedback."
+    );
+  }
+};
+useEffect(() => {
+  const fetchStudentData = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        navigate("/login");
+        return;
+      }
+
+      const config = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      };
+
+     const [
+  programmeRes,
+  attendanceRes,
+  evaluationRes,
+  progressRes
+] = await Promise.all([
+  axios.get("http://localhost:5000/api/students/my-programme", config),
+  axios.get("http://localhost:5000/api/students/my-attendance", config),
+  axios.get("http://localhost:5000/api/students/my-evaluation", config),
+  axios.get("http://localhost:5000/api/students/my-progress", config),
+]);
+
+      setStudent(programmeRes.data);
+      setAttendance(attendanceRes.data);
+      setEvaluations(evaluationRes.data.evaluations || []);
+      setProgress(progressRes.data);
+      console.log("Programme:", programmeRes.data);
+console.log("Attendance:", attendanceRes.data);
+console.log("Evaluation:", evaluationRes.data);
+
+    } catch (err) {
+      console.error("Dashboard data error:", err);
+
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+      } else {
+        setError("Unable to load dashboard information.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchStudentData();
+}, [navigate]);
   return (
     <div className="min-h-screen bg-slate-50 flex">
 
@@ -68,7 +174,16 @@ function StudentDashboard() {
         <div className="p-4 border-t border-slate-800">
           <button className="flex items-center gap-3 text-slate-400 hover:text-white p-3">
             <LogOut size={19} />
-            Logout
+            <div className="p-4 border-t border-slate-800">
+  <button
+    onClick={handleLogout}
+    className="flex items-center gap-3 text-slate-400 hover:text-white p-3"
+  >
+    <LogOut size={19} />
+    Logout
+  </button>
+</div>
+            
           </button>
         </div>
 
@@ -84,10 +199,9 @@ function StudentDashboard() {
             <p className="text-sm text-slate-500">
               Student Portal / Overview
             </p>
-
-            <h2 className="text-2xl font-bold mt-2">
-              Welcome back, Alex!
-            </h2>
+<h2 className="text-2xl font-bold mt-2">
+  Welcome back, {student?.student || "Student"}!
+</h2>
 
             <p className="text-slate-500 text-sm mt-1">
               Here's an overview of your training progress.
@@ -100,7 +214,7 @@ function StudentDashboard() {
             </button>
 
             <div className="w-11 h-11 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold">
-              A
+              {student?.student?.charAt(0) || "S"}
             </div>
           </div>
 
@@ -114,9 +228,9 @@ function StudentDashboard() {
             <p className="text-sm text-slate-500 mt-4">
               Enrolled Programme
             </p>
-            <h3 className="text-xl font-bold mt-1">
-              Cybersecurity
-            </h3>
+           <h3 className="text-xl font-bold mt-1">
+  {student?.programme?.name || "Not enrolled"}
+</h3>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200">
@@ -124,9 +238,9 @@ function StudentDashboard() {
             <p className="text-sm text-slate-500 mt-4">
               Attendance
             </p>
-            <h3 className="text-2xl font-bold mt-1">
-              85%
-            </h3>
+           <h3 className="text-2xl font-bold mt-1">
+  {attendance?.attendancePercentage ?? 0}%
+</h3>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200">
@@ -135,8 +249,10 @@ function StudentDashboard() {
               Evaluation Marks
             </p>
             <h3 className="text-2xl font-bold mt-1">
-              82/100
-            </h3>
+  {evaluations.length > 0
+    ? `${evaluations[0].marksObtained}/${evaluations[0].totalMarks}`
+    : "No marks yet"}
+</h3>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200">
@@ -145,8 +261,8 @@ function StudentDashboard() {
               Training Status
             </p>
             <h3 className="text-xl font-bold mt-1">
-              In Progress
-            </h3>
+  {student?.programme ? "In Progress" : "Not Started"}
+</h3>
           </div>
 
         </div>
@@ -155,7 +271,7 @@ function StudentDashboard() {
         <div id="programme" className="bg-white border border-slate-200 rounded-xl p-6 mb-6">
 
           <h3 className="font-bold text-lg">
-            My Training Programme
+           {student?.programme?.name || "No programme selected"}
           </h3>
 
           <div className="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -179,9 +295,9 @@ function StudentDashboard() {
                 Training Progress
               </p>
 
-              <p className="text-2xl font-bold mt-1">
-                70%
-              </p>
+             <p className="text-2xl font-bold mt-1">
+  {progress ? `${progress.progress}%` : "Loading..."}
+</p>
 
               <div className="w-48 bg-slate-200 h-2 rounded-full mt-2">
                 <div className="bg-blue-600 h-2 rounded-full w-[70%]" />
@@ -202,12 +318,12 @@ function StudentDashboard() {
             </p>
 
             <h2 className="text-4xl font-bold text-green-600 mt-5">
-              85%
-            </h2>
+  {attendance?.attendancePercentage ?? 0}%
+</h2>
 
-            <p className="text-sm text-slate-500 mt-2">
-              17 out of 20 sessions attended
-            </p>
+<p className="text-sm text-slate-500 mt-2">
+  {attendance?.presentClasses ?? 0} out of {attendance?.totalClasses ?? 0} sessions attended
+</p>
           </div>
 
           <div id="evaluation" className="bg-white border border-slate-200 rounded-xl p-6">
@@ -217,9 +333,11 @@ function StudentDashboard() {
               Your latest assessment performance
             </p>
 
-            <h2 className="text-4xl font-bold text-purple-600 mt-5">
-              82/100
-            </h2>
+            <h3 className="text-2xl font-bold mt-1">
+  {evaluations.length > 0
+  ? `${evaluations[0].marksObtained}/${evaluations[0].totalMarks}`
+  : "No marks yet"}
+</h3>
 
             <p className="text-sm text-slate-500 mt-2">
               Assessment score
@@ -228,22 +346,85 @@ function StudentDashboard() {
 
         </div>
 
-        {/* Feedback */}
-        <div id="feedback" className="bg-white border border-slate-200 rounded-xl p-6">
+        
+{/* Feedback */}
+<div
+  id="feedback"
+  className="bg-white border border-slate-200 rounded-xl p-6"
+>
+  <h3 className="font-bold text-lg">
+    Training Feedback
+  </h3>
 
-          <h3 className="font-bold text-lg">
-            Training Feedback
-          </h3>
+  <p className="text-slate-500 text-sm mt-2">
+    Share your experience and help us improve future training programmes.
+  </p>
 
-          <p className="text-slate-500 text-sm mt-2">
-            Share your experience and help us improve future training programmes.
-          </p>
+  <form
+    onSubmit={handleFeedbackSubmit}
+    className="mt-5 space-y-4"
+  >
+    {/* Rating */}
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Rating
+      </label>
 
-          <button className="mt-5 bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg font-semibold">
-            Submit Feedback
-          </button>
+      <select
+        value={rating}
+        onChange={(e) => setRating(Number(e.target.value))}
+        className="w-full border border-slate-300 rounded-lg p-3"
+      >
+        <option value={5}>5 - Excellent</option>
+        <option value={4}>4 - Very Good</option>
+        <option value={3}>3 - Good</option>
+        <option value={2}>2 - Fair</option>
+        <option value={1}>1 - Poor</option>
+      </select>
+    </div>
 
-        </div>
+    {/* Location */}
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Your Location
+      </label>
+
+      <input
+        type="text"
+        value={location}
+        onChange={(e) => setLocation(e.target.value)}
+        placeholder="Enter your city"
+        required
+        className="w-full border border-slate-300 rounded-lg p-3"
+      />
+    </div>
+
+    {/* Comments */}
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Comments
+      </label>
+
+      <textarea
+        value={comments}
+        onChange={(e) => setComments(e.target.value)}
+        placeholder="Share your training experience..."
+        required
+        rows={4}
+        className="w-full border border-slate-300 rounded-lg p-3"
+      />
+    </div>
+
+    {/* Submit */}
+    <button
+      type="submit"
+      className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg font-semibold"
+    >
+      Submit Feedback
+    </button>
+  </form>
+</div>
+
 
       </main>
     </div>

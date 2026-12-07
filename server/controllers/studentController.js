@@ -213,7 +213,62 @@ const submitFeedback = async (req, res) => {
         });
     }
 };
+// Get student's training progress
+const getMyProgress = async (req, res) => {
+    try {
+        const student = await Student.findById(req.user.id);
 
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        if (!student.programme) {
+            return res.status(400).json({
+                message: "You are not registered for a programme"
+            });
+        }
+
+        const programme = await Programme.findOne({
+            name: student.programme
+        });
+
+        if (!programme) {
+            return res.status(404).json({
+                message: "Programme not found"
+            });
+        }
+
+        const totalModules = programme.modules.length;
+
+        const completedModules = programme.modules.filter(module =>
+            module.completedStudents.some(
+                id => id.toString() === student._id.toString()
+            )
+        ).length;
+
+        const remainingModules = totalModules - completedModules;
+
+        const progress = totalModules > 0
+            ? Math.round((completedModules / totalModules) * 100)
+            : 0;
+
+        res.status(200).json({
+            message: "Training progress fetched successfully",
+            totalModules,
+            completedModules,
+            remainingModules,
+            progress
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch training progress",
+            error: error.message
+        });
+    }
+};
 
 
 module.exports = {
@@ -221,6 +276,7 @@ module.exports = {
     getMyProgramme,
     getMyAttendance,
     getMyEvaluation,
-     submitFeedback
+    submitFeedback,
+    getMyProgress
 };
 

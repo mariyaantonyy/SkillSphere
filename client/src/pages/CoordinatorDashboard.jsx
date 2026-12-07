@@ -1,4 +1,6 @@
-
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import {
   LayoutDashboard,
   Users,
@@ -16,12 +18,148 @@ import {
 } from "lucide-react";
 
 function CoordinatorDashboard() {
-  const students = [
-    { id: "MCA001", name: "Aarav Thomas", course: "BCA", programme: "Cybersecurity", status: "Present" },
-    { id: "MCA002", name: "Ananya Joseph", course: "BSc CS", programme: "AI / ML", status: "Present" },
-    { id: "MCA003", name: "Rahul Mathew", course: "IMCA", programme: "Cybersecurity", status: "Absent" },
-    { id: "MCA004", name: "Sneha George", course: "BCA", programme: "AI / ML", status: "Present" },
-  ];
+ const navigate = useNavigate();
+
+const [students, setStudents] = useState([]);
+const [selectedProgramme, setSelectedProgramme] = useState("Cybersecurity");
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+const [selectedStudent, setSelectedStudent] = useState("");
+const [attendanceStatus, setAttendanceStatus] = useState("Present");
+const [attendanceLoading, setAttendanceLoading] = useState(false);
+const [assessmentName, setAssessmentName] = useState("");
+const [marksObtained, setMarksObtained] = useState("");
+const [totalMarks, setTotalMarks] = useState("100");
+const [remarks, setRemarks] = useState("");
+const [evaluationLoading, setEvaluationLoading] = useState(false);
+useEffect(() => {
+  const fetchStudents = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        navigate("/login");
+        return;
+      }
+
+      const response = await axios.get(
+        `http://localhost:5000/api/coordinator/students/${encodeURIComponent(selectedProgramme)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("Coordinator students:", response.data);
+
+      setStudents(response.data.students || []);
+
+    } catch (err) {
+      console.error("Student fetch error:", err);
+      setError(
+        err.response?.data?.message || "Unable to fetch students."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchStudents();
+}, [selectedProgramme, navigate]);
+const handleLogout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  navigate("/login");
+};
+const handleAttendanceSubmit = async (e) => {
+  e.preventDefault();
+
+  if (!selectedStudent) {
+    alert("Please select a student.");
+    return;
+  }
+
+  try {
+    setAttendanceLoading(true);
+
+    const token = localStorage.getItem("token");
+
+    await axios.post(
+      "http://localhost:5000/api/coordinator/attendance",
+      {
+        studentId: selectedStudent,
+        status: attendanceStatus,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    alert("Attendance marked successfully!");
+
+    setSelectedStudent("");
+    setAttendanceStatus("Present");
+
+  } catch (err) {
+    alert(
+      err.response?.data?.message ||
+      "Unable to mark attendance."
+    );
+  } finally {
+    setAttendanceLoading(false);
+  }
+};
+const handleEvaluationSubmit = async (e) => {
+  e.preventDefault();
+
+  if (!selectedStudent) {
+    alert("Please select a student.");
+    return;
+  }
+
+  try {
+    setEvaluationLoading(true);
+
+    const token = localStorage.getItem("token");
+
+    await axios.post(
+      "http://localhost:5000/api/coordinator/evaluation",
+      {
+        studentId: selectedStudent,
+        assessmentName,
+        marksObtained: Number(marksObtained),
+        totalMarks: Number(totalMarks),
+        remarks,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    alert("Evaluation submitted successfully!");
+
+    setAssessmentName("");
+    setMarksObtained("");
+    setTotalMarks("100");
+    setRemarks("");
+
+  } catch (err) {
+    alert(
+      err.response?.data?.message ||
+      "Unable to submit evaluation."
+    );
+  } finally {
+    setEvaluationLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
@@ -76,10 +214,13 @@ function CoordinatorDashboard() {
         </nav>
 
         <div className="p-4 border-t border-slate-800">
-          <button className="flex items-center gap-3 text-slate-400 p-3">
-            <LogOut size={19} />
-            Logout
-          </button>
+         <button
+  onClick={handleLogout}
+  className="..."
+>
+  <LogOut size={18} />
+  Logout
+</button>
         </div>
 
       </aside>
@@ -182,7 +323,18 @@ function CoordinatorDashboard() {
           <div className="flex flex-wrap justify-between gap-4 mb-6">
 
             <div>
-              <h3 className="text-lg font-bold">Student Management</h3>
+              <div className="flex justify-between items-center mb-4">
+  <h2 className="text-xl font-bold">Student Management</h2>
+
+  <select
+    value={selectedProgramme}
+    onChange={(e) => setSelectedProgramme(e.target.value)}
+    className="border border-slate-300 rounded-lg px-4 py-2"
+  >
+    <option value="Cybersecurity">Cybersecurity</option>
+    <option value="AI/ML">AI/ML</option>
+  </select>
+</div>
               <p className="text-sm text-slate-500 mt-1">
                 View students registered for your programme.
               </p>
@@ -211,28 +363,47 @@ function CoordinatorDashboard() {
                 </tr>
               </thead>
 
-              <tbody>
-                {students.map((student) => (
-                  <tr key={student.id} className="border-b">
+             <tbody>
+  {loading ? (
+    <tr>
+      <td colSpan="5" className="p-5 text-center">
+        Loading students...
+      </td>
+    </tr>
+  ) : error ? (
+    <tr>
+      <td colSpan="5" className="p-5 text-center text-red-600">
+        {error}
+      </td>
+    </tr>
+  ) : students.length === 0 ? (
+    <tr>
+      <td colSpan="5" className="p-5 text-center text-slate-500">
+        No students enrolled in this programme.
+      </td>
+    </tr>
+  ) : (
+    students.map((student) => (
+      <tr key={student._id} className="border-b">
+        <td className="p-3 font-medium">
+          {student.registerNumber}
+        </td>
 
-                    <td className="p-3 font-medium">{student.id}</td>
-                    <td className="p-3">{student.name}</td>
-                    <td className="p-3">{student.course}</td>
-                    <td className="p-3">{student.programme}</td>
+        <td className="p-3">{student.name}</td>
 
-                    <td className="p-3">
-                      <span className={`px-3 py-1 rounded-full text-xs ${
-                        student.status === "Present"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-700"
-                      }`}>
-                        {student.status}
-                      </span>
-                    </td>
+        <td className="p-3">{student.department}</td>
 
-                  </tr>
-                ))}
-              </tbody>
+        <td className="p-3">{student.programme}</td>
+
+        <td className="p-3">
+          <span className="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">
+            Enrolled
+          </span>
+        </td>
+      </tr>
+    ))
+  )}
+</tbody>
 
             </table>
           </div>
@@ -242,37 +413,177 @@ function CoordinatorDashboard() {
         {/* Management Modules */}
         <div className="grid md:grid-cols-2 gap-6">
 
-          <div id="attendance" className="bg-white border rounded-xl p-6">
-            <CalendarCheck className="text-blue-600" size={28} />
+          <div
+  id="attendance"
+  className="bg-white border rounded-xl p-6"
+>
+  <CalendarCheck className="text-blue-600" size={28} />
 
-            <h3 className="font-bold text-lg mt-4">
-              Attendance Management
-            </h3>
+  <h3 className="font-bold text-lg mt-4">
+    Attendance Management
+  </h3>
 
-            <p className="text-sm text-slate-500 mt-2">
-              Record daily attendance and monitor student participation.
-            </p>
+  <p className="text-sm text-slate-500 mt-2 mb-5">
+    Record daily attendance for your students.
+  </p>
 
-            <button className="mt-5 bg-blue-600 text-white px-5 py-3 rounded-lg text-sm font-semibold">
-              Manage Attendance
-            </button>
-          </div>
+  <form onSubmit={handleAttendanceSubmit} className="space-y-4">
 
-          <div id="evaluation" className="bg-white border rounded-xl p-6">
-            <ClipboardList className="text-purple-600" size={28} />
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Select Student
+      </label>
 
-            <h3 className="font-bold text-lg mt-4">
-              Evaluation Management
-            </h3>
+      <select
+        value={selectedStudent}
+        onChange={(e) => setSelectedStudent(e.target.value)}
+        required
+        className="w-full border border-slate-300 rounded-lg p-3"
+      >
+        <option value="">Choose a student</option>
 
-            <p className="text-sm text-slate-500 mt-2">
-              Record assessment marks and monitor student performance.
-            </p>
+        {students.map((student) => (
+          <option key={student._id} value={student._id}>
+            {student.name} ({student.registerNumber})
+          </option>
+        ))}
+      </select>
+    </div>
 
-            <button className="mt-5 bg-purple-600 text-white px-5 py-3 rounded-lg text-sm font-semibold">
-              Enter Evaluation
-            </button>
-          </div>
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Attendance Status
+      </label>
+
+      <select
+        value={attendanceStatus}
+        onChange={(e) => setAttendanceStatus(e.target.value)}
+        className="w-full border border-slate-300 rounded-lg p-3"
+      >
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+      </select>
+    </div>
+
+    <button
+      type="submit"
+      disabled={attendanceLoading || students.length === 0}
+      className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white px-5 py-3 rounded-lg text-sm font-semibold"
+    >
+      {attendanceLoading ? "Submitting..." : "Mark Attendance"}
+    </button>
+
+  </form>
+</div>
+
+        <div
+  id="evaluation"
+  className="bg-white border rounded-xl p-6"
+>
+  <ClipboardList className="text-purple-600" size={28} />
+
+  <h3 className="font-bold text-lg mt-4">
+    Evaluation Management
+  </h3>
+
+  <p className="text-sm text-slate-500 mt-2 mb-5">
+    Record assessment marks and monitor student performance.
+  </p>
+
+  <form onSubmit={handleEvaluationSubmit} className="space-y-4">
+
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Select Student
+      </label>
+
+      <select
+        value={selectedStudent}
+        onChange={(e) => setSelectedStudent(e.target.value)}
+        required
+        className="w-full border border-slate-300 rounded-lg p-3"
+      >
+        <option value="">Choose a student</option>
+
+        {students.map((student) => (
+          <option key={student._id} value={student._id}>
+            {student.name} ({student.registerNumber})
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Assessment Name
+      </label>
+
+      <input
+        type="text"
+        value={assessmentName}
+        onChange={(e) => setAssessmentName(e.target.value)}
+        placeholder="e.g. Technical Assessment 2"
+        required
+        className="w-full border border-slate-300 rounded-lg p-3"
+      />
+    </div>
+
+    <div className="grid grid-cols-2 gap-4">
+      <div>
+        <label className="block text-sm font-semibold mb-2">
+          Marks Obtained
+        </label>
+
+        <input
+          type="number"
+          min="0"
+          value={marksObtained}
+          onChange={(e) => setMarksObtained(e.target.value)}
+          required
+          className="w-full border border-slate-300 rounded-lg p-3"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-semibold mb-2">
+          Total Marks
+        </label>
+
+        <input
+          type="number"
+          min="1"
+          value={totalMarks}
+          onChange={(e) => setTotalMarks(e.target.value)}
+          required
+          className="w-full border border-slate-300 rounded-lg p-3"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Remarks
+      </label>
+
+      <textarea
+        value={remarks}
+        onChange={(e) => setRemarks(e.target.value)}
+        placeholder="Enter student performance remarks..."
+        rows={3}
+        className="w-full border border-slate-300 rounded-lg p-3"
+      />
+    </div>
+
+    <button
+      type="submit"
+      disabled={evaluationLoading || students.length === 0}
+      className="bg-purple-600 hover:bg-purple-700 disabled:bg-slate-400 text-white px-5 py-3 rounded-lg text-sm font-semibold"
+    >
+      {evaluationLoading ? "Submitting..." : "Submit Evaluation"}
+    </button>
+
+  </form>
+</div>
 
           <div id="feedback" className="bg-white border rounded-xl p-6 md:col-span-2">
             <MessageSquare className="text-orange-600" size={28} />

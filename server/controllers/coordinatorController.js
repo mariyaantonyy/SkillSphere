@@ -205,9 +205,96 @@ const addEvaluation = async (req, res) => {
         });
     }
 };
+// Mark a training module as completed for a student
+const markModuleComplete = async (req, res) => {
+    try {
+        const { studentId, moduleTitle } = req.body;
+
+        if (!studentId || !moduleTitle) {
+            return res.status(400).json({
+                message: "Student ID and module title are required"
+            });
+        }
+
+        const student = await Student.findById(studentId);
+
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        if (!student.programme) {
+            return res.status(400).json({
+                message: "Student is not registered for a programme"
+            });
+        }
+
+        const programme = await Programme.findOne({
+            name: student.programme
+        });
+
+        if (!programme) {
+            return res.status(404).json({
+                message: "Programme not found"
+            });
+        }
+
+        const module = programme.modules.find(
+            item => item.title === moduleTitle
+        );
+
+        if (!module) {
+            return res.status(404).json({
+                message: "Training module not found"
+            });
+        }
+
+        const alreadyCompleted = module.completedStudents.some(
+            id => id.toString() === student._id.toString()
+        );
+
+        if (alreadyCompleted) {
+            return res.status(400).json({
+                message: "This module is already completed for this student"
+            });
+        }
+
+        module.completedStudents.push(student._id);
+
+        await programme.save();
+
+        const completedModules = programme.modules.filter(item =>
+            item.completedStudents.some(
+                id => id.toString() === student._id.toString()
+            )
+        ).length;
+
+        const totalModules = programme.modules.length;
+
+        const progress = totalModules > 0
+            ? Math.round((completedModules / totalModules) * 100)
+            : 0;
+
+        res.status(200).json({
+            message: "Training module completed successfully",
+            student: student.name,
+            completedModules,
+            totalModules,
+            progress
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to complete training module",
+            error: error.message
+        });
+    }
+};
 
 module.exports = {
     getStudentsByProgramme,
     markAttendance,
-    addEvaluation
+    addEvaluation,
+    markModuleComplete
 };

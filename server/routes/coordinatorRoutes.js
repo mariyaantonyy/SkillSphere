@@ -4,7 +4,8 @@ const router = express.Router();
 const {
     getStudentsByProgramme,
     markAttendance,
-    addEvaluation
+    addEvaluation,
+    markModuleComplete
 } = require("../controllers/coordinatorController");
 
 
@@ -31,5 +32,11 @@ router.post(
     protect,
     allowRoles("coordinator"),
     addEvaluation
+);
+router.post(
+    "/complete-module",
+    protect,
+    allowRoles("coordinator"),
+    markModuleComplete
 );
 module.exports = router;
