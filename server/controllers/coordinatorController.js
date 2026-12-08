@@ -5,9 +5,15 @@ const Attendance = require("../models/Attendance");
 const Staff = require("../models/Staff");
 const Evaluation = require("../models/Evaluation");
 // View students registered for a programme
+
 const getStudentsByProgramme = async (req, res) => {
     try {
         const { programme } = req.params;
+        if (req.user.programme !== programme) {
+    return res.status(403).json({
+        message: "You are not authorized to access this programme"
+    });
+}
 
         const selectedProgramme = await Programme.findOne({
             name: programme
@@ -27,7 +33,8 @@ const getStudentsByProgramme = async (req, res) => {
             message: "Students fetched successfully",
             programme: programme,
             totalStudents: students.length,
-            students
+            students,
+            modules: selectedProgramme.modules
         });
 
     } catch (error) {
@@ -37,6 +44,7 @@ const getStudentsByProgramme = async (req, res) => {
         });
     }
 };
+
 
 // Mark student attendance
 const markAttendance = async (req, res) => {
@@ -68,6 +76,11 @@ const markAttendance = async (req, res) => {
                 message: "Student is not registered for a programme"
             });
         }
+        if (student.programme !== req.user.programme) {
+    return res.status(403).json({
+        message: "You are not authorized to manage this student's attendance"
+    });
+}
 
         const programme = await Programme.findOne({
             name: student.programme
@@ -170,6 +183,11 @@ const addEvaluation = async (req, res) => {
                 message: "Student is not registered for a programme"
             });
         }
+        if (student.programme !== req.user.programme) {
+    return res.status(403).json({
+        message: "You are not authorized to evaluate this student"
+    });
+}
 
         // Find programme
         const programme = await Programme.findOne({
@@ -229,7 +247,12 @@ const markModuleComplete = async (req, res) => {
                 message: "Student is not registered for a programme"
             });
         }
-
+        
+if (student.programme !== req.user.programme) {
+    return res.status(403).json({
+        message: "You are not authorized to complete modules for this student"
+    });
+}
         const programme = await Programme.findOne({
             name: student.programme
         });

@@ -25,6 +25,15 @@ const staffSchema = new mongoose.Schema(
             type: String,
             enum: ["hod", "coordinator"],
             required: true
+        },
+
+        programme: {
+            type: String,
+            enum: ["Cybersecurity", "AI/ML"],
+            required: function () {
+                return this.role === "coordinator";
+            },
+            default: null
         }
     },
     {

@@ -21,7 +21,9 @@ function CoordinatorDashboard() {
  const navigate = useNavigate();
 
 const [students, setStudents] = useState([]);
-const [selectedProgramme, setSelectedProgramme] = useState("Cybersecurity");
+const [selectedProgramme, setSelectedProgramme] = useState(
+  JSON.parse(localStorage.getItem("user"))?.programme || ""
+);
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState("");
 const [selectedStudent, setSelectedStudent] = useState("");
@@ -32,6 +34,10 @@ const [marksObtained, setMarksObtained] = useState("");
 const [totalMarks, setTotalMarks] = useState("100");
 const [remarks, setRemarks] = useState("");
 const [evaluationLoading, setEvaluationLoading] = useState(false);
+const [modules, setModules] = useState([]);
+const [moduleStudent, setModuleStudent] = useState("");
+const [selectedModule, setSelectedModule] = useState("");
+const [moduleLoading, setModuleLoading] = useState(false);
 useEffect(() => {
   const fetchStudents = async () => {
     try {
@@ -57,6 +63,11 @@ useEffect(() => {
       console.log("Coordinator students:", response.data);
 
       setStudents(response.data.students || []);
+      setModules(response.data.modules || []);
+
+setSelectedModule(
+  response.data.modules?.[0]?.title || ""
+);
 
     } catch (err) {
       console.error("Student fetch error:", err);
@@ -158,6 +169,56 @@ const handleEvaluationSubmit = async (e) => {
     );
   } finally {
     setEvaluationLoading(false);
+  }
+};
+const handleModuleComplete = async (e) => {
+  e.preventDefault();
+
+  if (!moduleStudent || !selectedModule) {
+    alert("Please select a student and module.");
+    return;
+  }
+
+  try {
+    setModuleLoading(true);
+
+    const token = localStorage.getItem("token");
+
+    const response = await axios.post(
+      "http://localhost:5000/api/coordinator/complete-module",
+      {
+        studentId: moduleStudent,
+        moduleTitle: selectedModule,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    alert(
+      `Module completed successfully! Student progress: ${response.data.progress}%`
+    );
+
+    const refreshed = await axios.get(
+      `http://localhost:5000/api/coordinator/students/${encodeURIComponent(selectedProgramme)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    setStudents(refreshed.data.students || []);
+    setModules(refreshed.data.modules || []);
+
+  } catch (err) {
+    alert(
+      err.response?.data?.message || "Unable to complete module."
+    );
+  } finally {
+    setModuleLoading(false);
   }
 };
 
@@ -326,15 +387,13 @@ const handleEvaluationSubmit = async (e) => {
               <div className="flex justify-between items-center mb-4">
   <h2 className="text-xl font-bold">Student Management</h2>
 
-  <select
-    value={selectedProgramme}
-    onChange={(e) => setSelectedProgramme(e.target.value)}
-    className="border border-slate-300 rounded-lg px-4 py-2"
-  >
-    <option value="Cybersecurity">Cybersecurity</option>
-    <option value="AI/ML">AI/ML</option>
-  </select>
+  
+<div className="bg-blue-50 text-blue-700 px-4 py-2 rounded-lg font-semibold">
+  {selectedProgramme || "Loading programme..."}
 </div>
+</div>
+
+
               <p className="text-sm text-slate-500 mt-1">
                 View students registered for your programme.
               </p>
@@ -475,6 +534,76 @@ const handleEvaluationSubmit = async (e) => {
 
   </form>
 </div>
+
+<div
+  id="modules"
+  className="bg-white border rounded-xl p-6"
+>
+  <BookOpen className="text-green-600" size={28} />
+
+  <h3 className="font-bold text-lg mt-4">
+    Module Completion
+  </h3>
+
+  <p className="text-sm text-slate-500 mt-2 mb-5">
+    Mark training modules as completed for your students.
+  </p>
+
+  <form onSubmit={handleModuleComplete} className="space-y-4">
+
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Select Student
+      </label>
+
+      <select
+        value={moduleStudent}
+        onChange={(e) => setModuleStudent(e.target.value)}
+        required
+        className="w-full border border-slate-300 rounded-lg p-3"
+      >
+        <option value="">Choose a student</option>
+
+        {students.map((student) => (
+          <option key={student._id} value={student._id}>
+            {student.name} ({student.registerNumber})
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div>
+      <label className="block text-sm font-semibold mb-2">
+        Select Training Module
+      </label>
+
+      <select
+        value={selectedModule}
+        onChange={(e) => setSelectedModule(e.target.value)}
+        required
+        className="w-full border border-slate-300 rounded-lg p-3"
+      >
+        <option value="">Choose a module</option>
+
+        {modules.map((module) => (
+          <option key={module._id || module.title} value={module.title}>
+            {module.title}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <button
+      type="submit"
+      disabled={moduleLoading || students.length === 0 || modules.length === 0}
+      className="bg-green-600 hover:bg-green-700 disabled:bg-slate-400 text-white px-5 py-3 rounded-lg text-sm font-semibold"
+    >
+      {moduleLoading ? "Updating..." : "Mark Module as Completed"}
+    </button>
+
+  </form>
+</div>
+
 
         <div
   id="evaluation"

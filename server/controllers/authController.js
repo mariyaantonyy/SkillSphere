@@ -107,24 +107,28 @@ const loginUser = async (req, res) => {
         }
 
         // Generate JWT token
-        const token = jwt.sign(
-            {
-                id: user._id,
-                role: user.role
-            },
-            process.env.JWT_SECRET,
-            { expiresIn: "1d" }
-        );
+       const token = jwt.sign(
+    {
+        id: user._id,
+        role: user.role,
+        programme: user.role === "coordinator"
+            ? user.programme
+            : null
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" }
+);
 
         res.status(200).json({
             message: "Login successful",
             token,
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role
-            }
+           user: {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    programme: user.programme || null
+}
         });
 
     } catch (error) {

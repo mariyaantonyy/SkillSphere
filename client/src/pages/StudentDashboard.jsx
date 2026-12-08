@@ -276,19 +276,23 @@ console.log("Evaluation:", evaluationRes.data);
 
           <div className="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
 
-            <div>
-              <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
-                Cybersecurity
-              </span>
+           
+<div>
+  <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
+    {student?.programme?.name || "Programme not selected"}
+  </span>
 
-              <h4 className="text-xl font-bold mt-3">
-                Cybersecurity Fundamentals
-              </h4>
+  <h4 className="text-xl font-bold mt-3">
+    {student?.programme?.name
+      ? `${student.programme.name} Fundamentals`
+      : "Training Programme"}
+  </h4>
 
-              <p className="text-sm text-slate-500 mt-2">
-                Training Programme | RCSS
-              </p>
-            </div>
+  <p className="text-sm text-slate-500 mt-2">
+    Training Programme | RCSS
+  </p>
+</div>
+
 
             <div className="bg-slate-50 p-4 rounded-lg">
               <p className="text-xs text-slate-500">
@@ -300,7 +304,10 @@ console.log("Evaluation:", evaluationRes.data);
 </p>
 
               <div className="w-48 bg-slate-200 h-2 rounded-full mt-2">
-                <div className="bg-blue-600 h-2 rounded-full w-[70%]" />
+              <div
+  className="bg-blue-600 h-2 rounded-full"
+  style={{ width: `${progress?.progress || 0}%` }}
+/>
               </div>
             </div>
 
