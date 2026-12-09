@@ -10,7 +10,7 @@ import {
   MessageSquare,
   LogOut,
   Bell,
-  GraduationCap,
+  Layers3,
   Search,
   CheckCircle,
   Clock,
@@ -19,12 +19,16 @@ import {
 
 function CoordinatorDashboard() {
  const navigate = useNavigate();
+const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
 
 const [students, setStudents] = useState([]);
+const [feedbackEntries, setFeedbackEntries] = useState([]);
 const [selectedProgramme, setSelectedProgramme] = useState(
-  JSON.parse(localStorage.getItem("user"))?.programme || ""
+  storedUser.programme || ""
 );
 const [loading, setLoading] = useState(true);
+const [dashboardStats, setDashboardStats] = useState({ presentToday: 0, attendanceRate: 0, pendingEvaluations: 0 });
+const [programmeStatus, setProgrammeStatus] = useState("");
 const [error, setError] = useState("");
 const [selectedStudent, setSelectedStudent] = useState("");
 const [attendanceStatus, setAttendanceStatus] = useState("Present");
@@ -62,7 +66,24 @@ useEffect(() => {
 
       console.log("Coordinator students:", response.data);
 
+      try {
+        const feedbackResponse = await axios.get(
+          "http://localhost:5000/api/coordinator/feedback",
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setFeedbackEntries(feedbackResponse.data.feedback || []);
+      } catch (feedbackError) {
+        console.error("Feedback fetch error:", feedbackError);
+        setFeedbackEntries([]);
+      }
+
       setStudents(response.data.students || []);
+      setDashboardStats({
+        presentToday: response.data.presentToday || 0,
+        attendanceRate: response.data.attendanceRate || 0,
+        pendingEvaluations: response.data.pendingEvaluations || 0,
+      });
+      setProgrammeStatus(response.data.programmeStatus || "");
       setModules(response.data.modules || []);
 
 setSelectedModule(
@@ -223,13 +244,13 @@ const handleModuleComplete = async (e) => {
 };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="app-dashboard hr-dashboard min-h-screen bg-slate-50 flex">
 
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 bg-slate-950 text-white flex-col">
 
         <div className="p-6 flex items-center gap-3 border-b border-slate-800">
-          <GraduationCap size={30} className="text-blue-400" />
+          <Layers3 size={27} className="dashboard-brand-mark text-blue-400" />
           <div>
             <h1 className="text-xl font-bold">SkillSphere</h1>
             <p className="text-xs text-slate-400">Coordinator Portal</p>
@@ -277,7 +298,7 @@ const handleModuleComplete = async (e) => {
         <div className="p-4 border-t border-slate-800">
          <button
   onClick={handleLogout}
-  className="..."
+  className="dashboard-sidebar-logout-button flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.045] px-3 py-3 text-left text-slate-300 transition hover:bg-white/[0.08] hover:text-white"
 >
   <LogOut size={18} />
   Logout
@@ -298,7 +319,7 @@ const handleModuleComplete = async (e) => {
             </p>
 
             <h2 className="text-2xl font-bold mt-2">
-              Welcome back, Coordinator!
+              Welcome back, {storedUser.name || "Coordinator"}!
             </h2>
 
             <p className="text-slate-500 text-sm mt-1">
@@ -312,7 +333,7 @@ const handleModuleComplete = async (e) => {
             </button>
 
             <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
-              C
+              {storedUser.name?.charAt(0)?.toUpperCase() || "C"}
             </div>
           </div>
 
@@ -324,25 +345,25 @@ const handleModuleComplete = async (e) => {
           <div className="bg-white p-5 rounded-xl border border-slate-200">
             <Users className="text-blue-600" size={25} />
             <p className="text-sm text-slate-500 mt-4">Total Students</p>
-            <h3 className="text-3xl font-bold mt-1">120</h3>
+            <h3 className="text-3xl font-bold mt-1">{students.length}</h3>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200">
             <UserCheck className="text-green-600" size={25} />
             <p className="text-sm text-slate-500 mt-4">Present Today</p>
-            <h3 className="text-3xl font-bold mt-1">105</h3>
+            <h3 className="text-3xl font-bold mt-1">{dashboardStats.presentToday}</h3>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200">
             <CalendarCheck className="text-purple-600" size={25} />
             <p className="text-sm text-slate-500 mt-4">Attendance Rate</p>
-            <h3 className="text-3xl font-bold mt-1">87.5%</h3>
+            <h3 className="text-3xl font-bold mt-1">{dashboardStats.attendanceRate}%</h3>
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200">
             <Clock className="text-orange-600" size={25} />
             <p className="text-sm text-slate-500 mt-4">Pending Evaluations</p>
-            <h3 className="text-3xl font-bold mt-1">15</h3>
+            <h3 className="text-3xl font-bold mt-1">{dashboardStats.pendingEvaluations}</h3>
           </div>
 
         </div>
@@ -356,11 +377,11 @@ const handleModuleComplete = async (e) => {
 
             <div>
               <span className="bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full">
-                Cybersecurity
+                {selectedProgramme || "No programme assigned"}
               </span>
 
               <h3 className="text-xl font-bold mt-3">
-                Cybersecurity Training Programme
+                {selectedProgramme ? `${selectedProgramme} Training Programme` : "Training Programme"}
               </h3>
 
               <p className="text-sm text-slate-500 mt-2">
@@ -371,7 +392,7 @@ const handleModuleComplete = async (e) => {
             <div className="bg-slate-50 rounded-lg p-4">
               <p className="text-sm text-slate-500">Programme Status</p>
               <p className="text-green-600 font-semibold mt-2">
-                ● Active
+                {programmeStatus || "Status unavailable"}
               </p>
             </div>
 
@@ -384,7 +405,7 @@ const handleModuleComplete = async (e) => {
           <div className="flex flex-wrap justify-between gap-4 mb-6">
 
             <div>
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
   <h2 className="text-xl font-bold">Student Management</h2>
 
   
@@ -455,7 +476,7 @@ const handleModuleComplete = async (e) => {
         <td className="p-3">{student.programme}</td>
 
         <td className="p-3">
-          <span className="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">
+          <span className="inline-flex px-4 py-1.5 rounded-full text-sm bg-blue-100 text-blue-700">
             Enrolled
           </span>
         </td>
@@ -470,7 +491,7 @@ const handleModuleComplete = async (e) => {
         </div>
 
         {/* Management Modules */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="mt-8 grid md:grid-cols-2 gap-x-6 gap-y-8">
 
           <div
   id="attendance"
@@ -524,13 +545,15 @@ const handleModuleComplete = async (e) => {
       </select>
     </div>
 
-    <button
-      type="submit"
-      disabled={attendanceLoading || students.length === 0}
-      className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white px-5 py-3 rounded-lg text-sm font-semibold"
-    >
-      {attendanceLoading ? "Submitting..." : "Mark Attendance"}
-    </button>
+    <div className="pt-3">
+      <button
+        type="submit"
+        disabled={attendanceLoading || students.length === 0}
+        className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white px-5 py-3 rounded-lg text-sm font-semibold"
+      >
+        {attendanceLoading ? "Submitting..." : "Mark Attendance"}
+      </button>
+    </div>
 
   </form>
 </div>
@@ -724,6 +747,25 @@ const handleModuleComplete = async (e) => {
             <p className="text-sm text-slate-500 mt-2">
               Review student responses and training feedback.
             </p>
+            <div className="mt-5 space-y-4">
+              {feedbackEntries.length ? feedbackEntries.map((entry) => (
+                <article key={entry._id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h4 className="font-semibold text-slate-800">{entry.student?.name || "Student"}</h4>
+                      <p className="mt-1 text-xs text-slate-500">{entry.student?.registerNumber || ""}{entry.location ? ` � ${entry.location}` : ""}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-amber-600">Rating: {entry.rating}/5</p>
+                      <p className="mt-1 text-xs text-slate-500">{new Date(entry.createdAt).toLocaleDateString()}</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">{entry.comments}</p>
+                </article>
+              )) : (
+                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No feedback has been submitted for this programme yet.</p>
+              )}
+            </div>
 
           </div>
 

@@ -9,7 +9,7 @@ import {
   ClipboardList,
   BarChart3,
   LogOut,
-  GraduationCap,
+  Layers3,
   TrendingUp,
   UserCheck,
   Clock
@@ -109,10 +109,10 @@ const activeProgrammes = programmes.length;
 
 const averageAttendance = reports.length
   ? (
-      reports.reduce(
-        (sum, report) => sum + (report.attendancePercentage || 0),
-        0
-      ) / reports.length
+      reports.reduce((sum, report) => {
+        const percentage = Number(report.attendancePercentage);
+        return sum + (Number.isFinite(percentage) ? percentage : 0);
+      }, 0) / reports.length
     ).toFixed(1)
   : "0.0";
 
@@ -148,87 +148,60 @@ const stats = [
   }
 ];
   return (
-    <div className="min-h-screen bg-slate-100 flex">
+    <div className="hod-dashboard app-dashboard min-h-screen bg-slate-100 flex">
 
       {/* Sidebar */}
-      <aside className="w-64 bg-slate-950 text-white p-6 flex flex-col">
-
-        <div className="flex items-center gap-3 mb-12">
-          <div className="bg-blue-600 p-2 rounded-lg">
-            <GraduationCap size={25} />
-          </div>
+      <aside className="hod-sidebar w-64 bg-slate-950 text-white flex flex-col">
+        <div className="p-6 flex items-center gap-3 border-b border-slate-800">
+          <Layers3 size={27} className="dashboard-brand-mark text-blue-400" />
           <div>
             <h1 className="text-xl font-bold">SkillSphere</h1>
             <p className="text-xs text-slate-400">HOD Portal</p>
           </div>
         </div>
 
-        <nav className="space-y-3 flex-1">
-
-          <button className="w-full flex items-center gap-3 bg-blue-600 p-3 rounded-xl">
-            <LayoutDashboard size={19} />
-            Overview
-          </button>
-
-          <button className="w-full flex items-center gap-3 text-slate-300 hover:bg-slate-800 p-3 rounded-xl">
-            <Users size={19} />
-            Students
-          </button>
-
-          <button className="w-full flex items-center gap-3 text-slate-300 hover:bg-slate-800 p-3 rounded-xl">
-            <BookOpen size={19} />
-            Programmes
-          </button>
-
-         <button
-  onClick={() => document.getElementById("attendance")?.scrollIntoView({ behavior: "smooth" })}
-  className="w-full flex items-center gap-3 text-slate-300 hover:bg-slate-800 p-3 rounded-xl"
->
-  <CalendarCheck size={19} />
-  Attendance
-</button>
-
-          <button
-  onClick={() => document.getElementById("evaluations")?.scrollIntoView({ behavior: "smooth" })}
-  className="w-full flex items-center gap-3 text-slate-300 hover:bg-slate-800 p-3 rounded-xl"
->
-  <ClipboardList size={19} />
-  Evaluations
-</button>
-
-          
-<button
-  onClick={() => document.getElementById("reports")?.scrollIntoView({ behavior: "smooth" })}
-  className="w-full flex items-center gap-3 text-slate-300 hover:bg-slate-800 p-3 rounded-xl"
->
-  <BarChart3 size={19} />
-  Reports
-</button>
-
-
+        <nav className="p-4 space-y-2 flex-1">
+          <p className="text-xs text-slate-500 px-3 py-2 font-semibold">MANAGEMENT</p>
+          <a href="#" className="flex gap-3 items-center p-3 rounded-lg bg-blue-600">
+            <LayoutDashboard size={19} /> Overview
+          </a>
+          <a href="#students" className="flex gap-3 items-center p-3 rounded-lg text-slate-300 hover:bg-slate-800">
+            <Users size={19} /> Students
+          </a>
+          <a href="#programmes" className="flex gap-3 items-center p-3 rounded-lg text-slate-300 hover:bg-slate-800">
+            <BookOpen size={19} /> Programmes
+          </a>
+          <a href="#attendance" className="flex gap-3 items-center p-3 rounded-lg text-slate-300 hover:bg-slate-800">
+            <CalendarCheck size={19} /> Attendance
+          </a>
+          <a href="#evaluations" className="flex gap-3 items-center p-3 rounded-lg text-slate-300 hover:bg-slate-800">
+            <ClipboardList size={19} /> Evaluations
+          </a>
+          <a href="#reports" className="flex gap-3 items-center p-3 rounded-lg text-slate-300 hover:bg-slate-800">
+            <BarChart3 size={19} /> Reports
+          </a>
         </nav>
 
-        
-<button
-  onClick={() => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
-  }}
-  className="flex items-center gap-3 text-slate-300 hover:text-white p-3"
->
-  <LogOut size={19} />
-  Logout
-</button>
-
+        <div className="p-4 border-t border-slate-800">
+          <button
+            onClick={() => {
+              localStorage.removeItem("token");
+              localStorage.removeItem("user");
+              navigate("/login");
+            }}
+            className="dashboard-sidebar-logout-button flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.045] px-3 py-3 text-left text-slate-300 transition hover:bg-white/[0.08] hover:text-white"
+          >
+            <LogOut size={18} />
+            Logout
+          </button>
+        </div>
 
       </aside>
-
       {/* Main Content */}
-      <main className="flex-1 p-8">
+      <main className="hod-content flex-1 p-8">
 
         {/* Header */}
-        <div className="flex justify-between items-center mb-10">
+        <div className="hod-page-header flex justify-between items-center mb-10">
 
           <div>
             <p className="text-sm text-slate-500">
@@ -255,7 +228,7 @@ const stats = [
     {error}
   </div>
 )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+        <div className="hod-stats grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
 
           {stats.map((item, index) => {
             const Icon = item.icon;
@@ -290,7 +263,7 @@ const stats = [
         {/* Programme Overview */}
         
 {/* Programme Overview */}
-<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div id="programmes" className="hod-overview grid grid-cols-1 lg:grid-cols-2 gap-6">
 
   {/* Training Programmes */}
   <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
@@ -379,7 +352,7 @@ const stats = [
 </div>
 
 {/* Student Management */}
-<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-8">
+<div id="students" className="hod-section-card bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-8">
 
   <div className="flex justify-between items-center mb-6">
     <div>
@@ -448,7 +421,7 @@ const stats = [
 {/* Attendance Overview */}
 <div
   id="attendance"
-  className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-8"
+  className="hod-section-card bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-8"
 >
   <h2 className="text-xl font-bold mb-2">
     Attendance Overview
@@ -479,14 +452,14 @@ const stats = [
             </span>
           </div>
 
-          <div className="w-full bg-slate-100 rounded-full h-3 mb-5">
+          <div className="w-full bg-slate-100 rounded-full h-3">
             <div
               className="bg-blue-600 h-3 rounded-full"
               style={{ width: `${percentage}%` }}
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="grid grid-cols-3 gap-2 pt-3 text-center">
             <div className="bg-slate-50 rounded-lg p-3">
               <p className="text-xs text-slate-500">Total</p>
               <p className="font-bold text-lg">{item.totalAttendance}</p>
@@ -516,7 +489,7 @@ const stats = [
 {/* Evaluation Management */}
 <div
   id="evaluations"
-  className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-8"
+  className="hod-section-card bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-8"
 >
   <div className="flex justify-between items-center mb-6">
     <div>
@@ -611,7 +584,7 @@ const stats = [
 {/* HOD Reports */}
 <div
   id="reports"
-  className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-8"
+  className="hod-section-card bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-8"
 >
   <h2 className="text-xl font-bold mb-2">
     Programme Reports
@@ -713,7 +686,7 @@ const stats = [
   id="feedback"
   className="bg-white border border-slate-200 rounded-xl p-6 mt-8"
 >
-  <div className="flex justify-between items-center mb-5">
+  <div className="flex items-center justify-between gap-4">
     <div>
       <h3 className="text-lg font-bold">Student Feedback</h3>
       <p className="text-sm text-slate-500 mt-1">
@@ -721,18 +694,18 @@ const stats = [
       </p>
     </div>
 
-    <div className="bg-blue-50 text-blue-700 px-4 py-3 rounded-lg">
+    <div className="w-[150px] shrink-0 rounded-lg bg-blue-50 px-4 py-3 text-center text-blue-700">
       <p className="text-sm">Total Feedback</p>
       <p className="text-2xl font-bold">{feedback.length}</p>
     </div>
   </div>
 
   {feedback.length === 0 ? (
-    <p className="text-slate-500 text-sm">
+    <p className="mt-4 text-slate-500 text-sm">
       No feedback submitted yet.
     </p>
   ) : (
-    <div className="overflow-x-auto">
+    <div className="mt-4 overflow-x-auto">
       <table className="w-full text-sm text-left">
         <thead className="bg-slate-50 text-slate-600">
           <tr>

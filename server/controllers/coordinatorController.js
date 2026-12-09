@@ -4,6 +4,7 @@ const Programme = require("../models/Programme");
 const Attendance = require("../models/Attendance");
 const Staff = require("../models/Staff");
 const Evaluation = require("../models/Evaluation");
+const Feedback = require("../models/Feedback");
 // View students registered for a programme
 
 const getStudentsByProgramme = async (req, res) => {
@@ -29,10 +30,33 @@ const getStudentsByProgramme = async (req, res) => {
             programme: programme
         }).select("-password");
 
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const tomorrowStart = new Date(todayStart);
+        tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+
+        const [todayAttendance, evaluatedStudentIds] = await Promise.all([
+            Attendance.find({
+                programme: selectedProgramme._id,
+                date: { $gte: todayStart, $lt: tomorrowStart }
+            }).select("status"),
+            Evaluation.distinct("student", { programme: selectedProgramme._id })
+        ]);
+
+        const presentToday = todayAttendance.filter(
+            (record) => record.status === "Present"
+        ).length;
+
         res.status(200).json({
             message: "Students fetched successfully",
             programme: programme,
+            programmeStatus: selectedProgramme.status,
             totalStudents: students.length,
+            presentToday,
+            attendanceRate: students.length
+                ? Number(((presentToday / students.length) * 100).toFixed(1))
+                : 0,
+            pendingEvaluations: Math.max(students.length - evaluatedStudentIds.length, 0),
             students,
             modules: selectedProgramme.modules
         });
@@ -46,6 +70,25 @@ const getStudentsByProgramme = async (req, res) => {
 };
 
 
+const getProgrammeFeedback = async (req, res) => {
+    try {
+        const programme = await Programme.findOne({ name: req.user.programme });
+        if (!programme) {
+            return res.status(404).json({ message: "Programme not found" });
+        }
+
+        const feedback = await Feedback.find({ programme: programme._id })
+            .populate("student", "name registerNumber")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({ feedback });
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch programme feedback",
+            error: error.message
+        });
+    }
+};
 // Mark student attendance
 const markAttendance = async (req, res) => {
     try {
@@ -317,6 +360,7 @@ if (student.programme !== req.user.programme) {
 
 module.exports = {
     getStudentsByProgramme,
+    getProgrammeFeedback,
     markAttendance,
     addEvaluation,
     markModuleComplete

@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 const {
     getStudentsByProgramme,
+    getProgrammeFeedback,
     markAttendance,
     addEvaluation,
     markModuleComplete
@@ -18,6 +19,13 @@ router.get(
     protect,
     allowRoles("coordinator"),
     getStudentsByProgramme
+);
+// View feedback for the coordinator's assigned programme
+router.get(
+    "/feedback",
+    protect,
+    allowRoles("coordinator"),
+    getProgrammeFeedback
 );
 // Mark student attendance
 router.post(

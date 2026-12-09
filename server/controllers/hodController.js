@@ -72,7 +72,7 @@ const getProgrammeAttendance = async (req, res) => {
 
         const attendancePercentage = totalAttendance === 0
             ? 0
-            : ((presentCount / totalAttendance) * 100).toFixed(2);
+            : Number(((presentCount / totalAttendance) * 100).toFixed(2));
 
         res.status(200).json({
             message: "Programme attendance fetched successfully",
@@ -157,7 +157,7 @@ const getProgrammeReports = async (req, res) => {
 
                 const attendancePercentage = totalAttendance === 0
                     ? 0
-                    : ((presentCount / totalAttendance) * 100).toFixed(2);
+                    : Number(((presentCount / totalAttendance) * 100).toFixed(2));
 
                 const averageEvaluationPercentage = evaluations.length === 0
                     ? 0

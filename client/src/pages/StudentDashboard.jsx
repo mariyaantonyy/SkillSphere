@@ -10,7 +10,7 @@ import {
   User,
   LogOut,
   Bell,
-  GraduationCap,
+  Layers3,
   Clock
 } from "lucide-react";
 
@@ -120,13 +120,13 @@ console.log("Evaluation:", evaluationRes.data);
   fetchStudentData();
 }, [navigate]);
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="student-dashboard app-dashboard min-h-screen bg-slate-50 flex">
 
       {/* Sidebar */}
-      <aside className="w-64 bg-slate-950 text-white min-h-screen hidden md:flex flex-col">
+      <aside className="student-sidebar w-64 bg-slate-950 text-white min-h-screen hidden md:flex flex-col">
 
         <div className="p-6 flex items-center gap-3 border-b border-slate-800">
-          <GraduationCap size={30} className="text-blue-400" />
+          <Layers3 size={27} className="dashboard-brand-mark text-blue-400" />
           <div>
             <h1 className="font-bold text-xl">SkillSphere</h1>
             <p className="text-xs text-slate-400">Student Portal</p>
@@ -164,36 +164,24 @@ console.log("Evaluation:", evaluationRes.data);
             Feedback
           </a>
 
-          <a href="#profile" className="flex items-center gap-3 p-3 rounded-lg text-slate-300 hover:bg-slate-800">
-            <User size={19} />
-            My Profile
-          </a>
+
 
         </nav>
 
-        <div className="p-4 border-t border-slate-800">
-          <button className="flex items-center gap-3 text-slate-400 hover:text-white p-3">
-            <LogOut size={19} />
-            <div className="p-4 border-t border-slate-800">
-  <button
-    onClick={handleLogout}
-    className="flex items-center gap-3 text-slate-400 hover:text-white p-3"
-  >
+        <div className="student-sidebar-logout p-4 border-t border-slate-800">
+  <button onClick={handleLogout} className="flex items-center gap-3 text-slate-400 hover:text-white p-3">
     <LogOut size={19} />
     Logout
   </button>
 </div>
-            
-          </button>
-        </div>
 
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-5 md:p-8">
+      <main className="student-content flex-1 p-5 md:p-8">
 
         {/* Header */}
-        <header className="flex justify-between items-center mb-8">
+        <header className="student-page-header flex justify-between items-center mb-8">
 
           <div>
             <p className="text-sm text-slate-500">
@@ -209,7 +197,7 @@ console.log("Evaluation:", evaluationRes.data);
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="p-3 bg-white border border-slate-200 rounded-xl">
+            <button className="flex items-center justify-center p-3 bg-white border border-slate-200 rounded-xl" aria-label="Notifications">
               <Bell size={20} />
             </button>
 
@@ -220,8 +208,19 @@ console.log("Evaluation:", evaluationRes.data);
 
         </header>
 
+        <nav aria-label="Student sections" className="mb-6 flex gap-2 overflow-x-auto pb-1 md:hidden">
+          <a href="#attendance" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
+            <CalendarCheck size={16} /> Attendance
+          </a>
+          <a href="#evaluation" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
+            <ClipboardList size={16} /> Evaluation
+          </a>
+          <a href="#feedback" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
+            <MessageSquare size={16} /> Feedback
+          </a>
+        </nav>
         {/* Statistics */}
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+        <div className="student-stats grid sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
 
           <div className="bg-white p-5 rounded-xl border border-slate-200">
             <BookOpen className="text-blue-600" size={25} />
@@ -268,7 +267,7 @@ console.log("Evaluation:", evaluationRes.data);
         </div>
 
         {/* Programme */}
-        <div id="programme" className="bg-white border border-slate-200 rounded-xl p-6 mb-6">
+        <div id="programme" className="student-programme-card bg-white border border-slate-200 rounded-xl p-6 mb-6">
 
           <h3 className="font-bold text-lg">
            {student?.programme?.name || "No programme selected"}
@@ -315,7 +314,7 @@ console.log("Evaluation:", evaluationRes.data);
         </div>
 
         {/* Attendance and Evaluation */}
-        <div className="grid lg:grid-cols-2 gap-6 mb-6">
+        <div className="student-summary-grid grid lg:grid-cols-2 gap-6 mb-6">
 
           <div id="attendance" className="bg-white border border-slate-200 rounded-xl p-6">
             <h3 className="font-bold text-lg">Attendance Overview</h3>
@@ -357,7 +356,7 @@ console.log("Evaluation:", evaluationRes.data);
 {/* Feedback */}
 <div
   id="feedback"
-  className="bg-white border border-slate-200 rounded-xl p-6"
+  className="student-feedback-card mt-8 bg-white border border-slate-200 rounded-xl p-6"
 >
   <h3 className="font-bold text-lg">
     Training Feedback
