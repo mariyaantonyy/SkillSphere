@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../api.js";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -38,7 +39,7 @@ const handleFeedbackSubmit = async (e) => {
     const token = localStorage.getItem("token");
 
     await axios.post(
-      "http://localhost:5000/api/students/feedback",
+      API_BASE_URL + "/api/students/feedback",
       {
         rating: Number(rating),
         comments,
@@ -88,10 +89,10 @@ useEffect(() => {
   evaluationRes,
   progressRes
 ] = await Promise.all([
-  axios.get("http://localhost:5000/api/students/my-programme", config),
-  axios.get("http://localhost:5000/api/students/my-attendance", config),
-  axios.get("http://localhost:5000/api/students/my-evaluation", config),
-  axios.get("http://localhost:5000/api/students/my-progress", config),
+  axios.get(API_BASE_URL + "/api/students/my-programme", config),
+  axios.get(API_BASE_URL + "/api/students/my-attendance", config),
+  axios.get(API_BASE_URL + "/api/students/my-evaluation", config),
+  axios.get(API_BASE_URL + "/api/students/my-progress", config),
 ]);
 
       setStudent(programmeRes.data);

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../api.js";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -56,7 +57,7 @@ useEffect(() => {
       }
 
       const response = await axios.get(
-        `http://localhost:5000/api/coordinator/students/${encodeURIComponent(selectedProgramme)}`,
+        `${API_BASE_URL}/api/coordinator/students/${encodeURIComponent(selectedProgramme)}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -68,7 +69,7 @@ useEffect(() => {
 
       try {
         const feedbackResponse = await axios.get(
-          "http://localhost:5000/api/coordinator/feedback",
+          API_BASE_URL + "/api/coordinator/feedback",
           { headers: { Authorization: `Bearer ${token}` } }
         );
         setFeedbackEntries(feedbackResponse.data.feedback || []);
@@ -121,7 +122,7 @@ const handleAttendanceSubmit = async (e) => {
     const token = localStorage.getItem("token");
 
     await axios.post(
-      "http://localhost:5000/api/coordinator/attendance",
+      API_BASE_URL + "/api/coordinator/attendance",
       {
         studentId: selectedStudent,
         status: attendanceStatus,
@@ -161,7 +162,7 @@ const handleEvaluationSubmit = async (e) => {
     const token = localStorage.getItem("token");
 
     await axios.post(
-      "http://localhost:5000/api/coordinator/evaluation",
+      API_BASE_URL + "/api/coordinator/evaluation",
       {
         studentId: selectedStudent,
         assessmentName,
@@ -206,7 +207,7 @@ const handleModuleComplete = async (e) => {
     const token = localStorage.getItem("token");
 
     const response = await axios.post(
-      "http://localhost:5000/api/coordinator/complete-module",
+      API_BASE_URL + "/api/coordinator/complete-module",
       {
         studentId: moduleStudent,
         moduleTitle: selectedModule,
@@ -223,7 +224,7 @@ const handleModuleComplete = async (e) => {
     );
 
     const refreshed = await axios.get(
-      `http://localhost:5000/api/coordinator/students/${encodeURIComponent(selectedProgramme)}`,
+      `${API_BASE_URL}/api/coordinator/students/${encodeURIComponent(selectedProgramme)}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,

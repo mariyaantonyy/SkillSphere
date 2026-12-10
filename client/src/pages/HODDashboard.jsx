@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../api.js";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -51,10 +52,10 @@ useEffect(() => {
         reportsRes,
         feedbackRes,
       ] = await Promise.all([
-        axios.get("http://localhost:5000/api/hod/programmes", config),
-        axios.get("http://localhost:5000/api/hod/students", config),
-        axios.get("http://localhost:5000/api/hod/reports", config),
-        axios.get("http://localhost:5000/api/hod/feedback", config),
+        axios.get(API_BASE_URL + "/api/hod/programmes", config),
+        axios.get(API_BASE_URL + "/api/hod/students", config),
+        axios.get(API_BASE_URL + "/api/hod/reports", config),
+        axios.get(API_BASE_URL + "/api/hod/feedback", config),
       ]);
 
       setProgrammes(programmesRes.data.programmes || []);
@@ -65,7 +66,7 @@ useEffect(() => {
 const attendanceResponses = await Promise.all(
   (programmesRes.data.programmes || []).map((programme) =>
     axios.get(
-      `http://localhost:5000/api/hod/attendance/${encodeURIComponent(programme.name)}`,
+      `${API_BASE_URL}/api/hod/attendance/${encodeURIComponent(programme.name)}`,
       config
     )
   )
@@ -78,7 +79,7 @@ setAttendanceData(
 const evaluationResponses = await Promise.all(
   (programmesRes.data.programmes || []).map((programme) =>
     axios.get(
-      `http://localhost:5000/api/hod/evaluations/${encodeURIComponent(programme.name)}`,
+      `${API_BASE_URL}/api/hod/evaluations/${encodeURIComponent(programme.name)}`,
       config
     )
   )

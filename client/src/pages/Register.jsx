@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../api.js";
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -46,7 +47,7 @@ function Register() {
       setError("");
 
       await axios.post(
-        "http://localhost:5000/api/auth/register",
+        API_BASE_URL + "/api/auth/register",
         {
           name,
           email,
@@ -57,7 +58,7 @@ function Register() {
       );
 
       const loginResponse = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        API_BASE_URL + "/api/auth/login",
         {
           email,
           password,
@@ -67,7 +68,7 @@ function Register() {
       const { token, user } = loginResponse.data;
 
       await axios.post(
-        "http://localhost:5000/api/students/register-programme",
+        API_BASE_URL + "/api/students/register-programme",
         { programme },
         {
           headers: {
